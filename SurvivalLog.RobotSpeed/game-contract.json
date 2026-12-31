@@ -1,0 +1,27 @@
+{
+  "contractSpec": 1,
+  "verifiedGamekb": "2026-12-30_27783103",
+  "tables": [
+    {
+      "table": "Config_RobotAttribute",
+      "cols": ["WorkSpeedRatio", "MoveSpeed", "BatteryTrips", "TripCost", "ChargeTripsPerHour", "Comment"],
+      "watch": ["schema", "newRows"],
+      "invariant": "WorkSpeedRatio 置 0 对齐手速；BatteryTrips/TripCost/ChargeTripsPerHour 须 >0 防回退硬编码默认"
+    },
+    {
+      "table": "Config_Action",
+      "cols": ["During", "Name", "Name_Local"],
+      "keys": [9098, 9099, 9100, 9130, 9131],
+      "watch": ["schema", "rowSemantics"],
+      "invariant": "缩短机器人专属动作 During（下限 36 游戏秒，只减不增；9130 与 QuickAction 让位共存）"
+    },
+    {
+      "table": "Config_Bag",
+      "cols": ["Size", "Name", "Name_Local"],
+      "invariant": "按 RobotComponent.CargoExpandBagIds 与在场 _cargoBaseBagId 放大货舱 Size[0] 并置空 _bagSizeSet"
+    }
+  ],
+  "chains": [
+    "RobotTicker.Update -> Config_RobotAttribute / Config_Action(9098..9131) / Config_Bag(CargoExpandBagIds + DynamicNpc.robotComponent._cargoBaseBagId) -> ConfigManager._bagSizeSet=null"
+  ]
+}
